@@ -95,6 +95,10 @@ public class BrowserActivity extends Activity {
             if(m.startsWith("video/") || m.startsWith("audio/") || m.contains("mpegurl") || m.contains("dash+xml")) addCandidate(u,null); else observe(u,null);
         });
         go.setOnClickListener(v -> open(address.getText().toString().trim()));
+        if(android.os.Build.VERSION.SDK_INT>=33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                () -> { if(web.canGoBack()) web.goBack(); else finish(); });
+        }
         media.setOnClickListener(v -> scanPage());
         String initial=getIntent().getStringExtra("url"); if(initial!=null) open(initial);
     }

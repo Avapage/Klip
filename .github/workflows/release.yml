@@ -26,7 +26,7 @@ jobs:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '8.13'
       - name: Build signed APKs
         env:
           KLIP_KEYSTORE_BASE64: ${{ secrets.KLIP_KEYSTORE_BASE64 }}
@@ -55,8 +55,8 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          tool="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          tool="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
           arm=app/build/outputs/apk/arm64/release/app-arm64-release.apk
           universal=app/build/outputs/apk/universal/release/app-universal-release.apk
           expected_version="${RELEASE_TAG#klip-v}"

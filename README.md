@@ -4,19 +4,19 @@ Klip is an Android video and audio downloader that uses [yt-dlp](https://github.
 
 **Android 10 or newer** · No Klip download server · Free to use
 
-[Download the Android APK](https://github.com/Avapage/Klip/releases/tag/klip-v0.2.8) · [Installation](#installation) · [Features](#features) · [Troubleshooting](#troubleshooting)
+[Download the Android APK](https://github.com/Avapage/Klip/releases/tag/klip-v0.3.0) · [Installation](#installation) · [Features](#features) · [Troubleshooting](#troubleshooting)
 
 ## Download Klip for Android
 
-The three latest app versions are listed below. Choose 0.2.8 for the latest changes.
+The three latest app versions are listed below. Choose 0.3.0 for the latest changes.
 
 | Version | Description | Download |
 | --- | --- | --- |
+| **0.3.0** | Targets Android 16, and the download queue now survives Android stopping the app: queued downloads are restored on the next launch. | [Release and APKs](https://github.com/Avapage/Klip/releases/tag/klip-v0.3.0) |
 | **0.2.8** | Signed APKs, download queue, format selection, playlist and Wi-Fi-only options, progress notifications, and Indonesian translations. | [Release and APKs](https://github.com/Avapage/Klip/releases/tag/klip-v0.2.8) |
 | **0.2.7 R1** | Adds download history, a GPL-3.0 license, an English interface, and rotating quotes, with ARM64 and Universal APKs. | [Release and APKs](https://github.com/Avapage/Klip/releases/tag/klip-v0.2.7-r1) |
-| **0.2.6** | Background downloads, clearer media-source labels, system-bar spacing, safer browser handoff, and a storage-space check. | [Release and APKs](https://github.com/Avapage/Klip/releases/tag/klip-v0.2.6) |
 
-For 0.2.8, choose ARM64 for most modern Android phones, or Universal if you are unsure. Older releases may offer additional APKs.
+For 0.3.0, choose ARM64 for most modern Android phones, or Universal if you are unsure. Older releases may offer additional APKs.
 
 ## Features
 
@@ -43,7 +43,7 @@ Klip runs the downloader on the device. Actual download speed depends on the sou
 4. Choose a format and start the download. A foreground notification appears while the download runs.
 5. Open the completed file from Klip or find it in **Downloads/Klip**.
 
-Klip 0.2.8 is signed with a new release key. If Android rejects an update from an older debug build because its signing key differs, uninstall the previous build and install the new APK. Files already saved in Downloads remain there; app settings and browser sessions are removed when the app is uninstalled.
+Klip 0.3.0 uses the same release key as 0.2.8, so it installs as a normal update over 0.2.8. If Android rejects an update from an older debug build because its signing key differs, uninstall the previous build and install the new APK. Files already saved in Downloads remain there; app settings and browser sessions are removed when the app is uninstalled.
 
 ## Downloading from websites
 
@@ -65,11 +65,11 @@ DRM-protected content and some login-dependent videos may not work. Download onl
 
 Downloads are processed on your device without a Klip download server. When you select a media link in the browser, Klip can pass the observed referrer, user agent, and cookies applicable to the media host to yt-dlp. A temporary cookie file is stored in the app's private cache and is removed when the download process completes or is canceled. The app contacts source websites and update providers over the internet.
 
-Klip checks the latest release on GitHub when the app opens, at most once per day after a successful check. Queue entries exist in memory and are lost if Android stops the process. Wi-Fi-only downloads bind to the active Wi-Fi network and are canceled if that network disconnects.
+Klip checks the latest release on GitHub when the app opens, at most once per day after a successful check. Queued downloads are stored in the app's private storage, together with the session cookies they were queued with, and are restored if Android stops the process. A download already in progress when the process stops is not resumed. Wi-Fi-only downloads bind to the active Wi-Fi network and are canceled if that network disconnects.
 
 ## Build from source
 
-Open this repository in Android Studio with **JDK 17** and **Android SDK 35**, or use the included Gradle wrapper:
+Open this repository in Android Studio with **JDK 17** and **Android SDK 36**, or use the included Gradle wrapper:
 
 ```bash
 ./gradlew :app:assembleDebug

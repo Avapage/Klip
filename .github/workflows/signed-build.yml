@@ -18,7 +18,7 @@ jobs:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '8.13'
       - name: Build signed APKs
         shell: bash
         env:
@@ -43,7 +43,7 @@ jobs:
           shopt -s nullglob
           apks=(app/build/outputs/apk/arm64/release/*.apk app/build/outputs/apk/universal/release/*.apk)
           (( ${#apks[@]} == 2 )) || { echo 'Expected ARM64 and Universal APKs' >&2; exit 1; }
-          tool="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          tool="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           [[ -n "$tool" ]] || { echo 'apksigner not found' >&2; exit 1; }
           expected=""
           for apk in "${apks[@]}"; do

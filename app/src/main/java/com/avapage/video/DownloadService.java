@@ -34,6 +34,8 @@ public class DownloadService extends Service {
     private volatile boolean cancelPending;
     private boolean completionPending;
     private static final int MAX_QUEUE=10;
+    private static final String QUEUE_PREFS="download_queue", QUEUE_KEY="pending";
+    private static final String[] QUEUE_STRING_KEYS={"url","ref","agent","cookies","page_url","page_cookies","format_selector"};
 
     interface Listener { void changed(boolean active, String message, int progress, ArrayList<SavedFile> files); }
     static class SavedFile {
@@ -81,6 +83,7 @@ public class DownloadService extends Service {
         instance=new java.lang.ref.WeakReference<>(this);
         NotificationManager nm=getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL,getString(R.string.ui_070),NotificationManager.IMPORTANCE_LOW));
+        restoreQueue();
     }
     private Notification notification() {
         Intent open=new Intent(this,MainActivity.class);
@@ -98,7 +101,7 @@ public class DownloadService extends Service {
         latestStartId=startId;
         if(isRunning()) {
             if(queue.size()>=MAX_QUEUE) update(getString(R.string.ui_072),percent);
-            else { queue.addLast(new Intent(intent)); update(getString(R.string.ui_073)+queue.size()+getString(R.string.ui_074),percent); }
+            else { queue.addLast(new Intent(intent)); saveQueue(); update(getString(R.string.ui_073)+queue.size()+getString(R.string.ui_074),percent); }
             return START_NOT_STICKY;
         }
         cancel=false; percent=0; status=getString(R.string.ui_055);
@@ -107,7 +110,10 @@ public class DownloadService extends Service {
             else startForeground(NOTIFICATION,notification());
         } catch(RuntimeException e) { status=getString(R.string.ui_077); update(status,0); stopSelf(startId); return START_NOT_STICKY; }
         running=true; cancel=false; results=new ArrayList<>(); update(getString(R.string.ui_055),0);
-        worker.execute(() -> runDownload(intent));
+        Intent toRun=intent;
+        if(!queue.isEmpty()) { queue.addLast(new Intent(intent)); toRun=queue.pollFirst(); saveQueue(); }
+        final Intent run=toRun;
+        worker.execute(() -> runDownload(run));
         return START_NOT_STICKY;
     }
     @Override public void onTimeout(int startId,int type) { cancelDownload(); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(startId); }
@@ -184,7 +190,7 @@ public class DownloadService extends Service {
         if(cancelPending) { completionPending=true; return; }
         running=false;
         update(status,percent);
-        Intent next=queue.pollFirst();
+        Intent next=queue.pollFirst(); saveQueue();
         if(next==null) {
             stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelfResult(latestStartId);
@@ -194,6 +200,40 @@ public class DownloadService extends Service {
             worker.execute(() -> runDownload(next));
         }
         }
+    }
+    // shortcut: only pending queue entries are persisted, not the download in
+    // progress; if Android kills the process mid-download, that one is lost.
+    // Upgrade path: persist the active intent as well and re-run it on start.
+    private void saveQueue() {
+        org.json.JSONArray array=new org.json.JSONArray();
+        for(Intent queued:queue) {
+            org.json.JSONObject item=new org.json.JSONObject();
+            try {
+                for(String key:QUEUE_STRING_KEYS) { String v=queued.getStringExtra(key); if(v!=null) item.put(key,v); }
+                item.put("format",queued.getIntExtra("format",0));
+                item.put("playlist",queued.getBooleanExtra("playlist",false));
+                item.put("wifi_only",queued.getBooleanExtra("wifi_only",false));
+            } catch(org.json.JSONException ignored) { }
+            array.put(item);
+        }
+        getSharedPreferences(QUEUE_PREFS,MODE_PRIVATE).edit().putString(QUEUE_KEY,array.toString()).apply();
+    }
+    private void restoreQueue() {
+        String raw=getSharedPreferences(QUEUE_PREFS,MODE_PRIVATE).getString(QUEUE_KEY,null);
+        if(raw==null) return;
+        try {
+            org.json.JSONArray array=new org.json.JSONArray(raw);
+            for(int i=0;i<array.length() && queue.size()<MAX_QUEUE;i++) {
+                org.json.JSONObject item=array.getJSONObject(i);
+                if(!item.has("url")) continue;
+                Intent intent=new Intent();
+                for(String key:QUEUE_STRING_KEYS) if(item.has(key)) intent.putExtra(key,item.getString(key));
+                intent.putExtra("format",item.optInt("format",0));
+                intent.putExtra("playlist",item.optBoolean("playlist",false));
+                intent.putExtra("wifi_only",item.optBoolean("wifi_only",false));
+                queue.addLast(intent);
+            }
+        } catch(org.json.JSONException ignored) { }
     }
     static void writeCookies(Context context, File file, String mediaUrl, String mediaCookies, String pageUrl, String pageCookies) throws IOException {
         try(PrintWriter pw=new PrintWriter(new OutputStreamWriter(new FileOutputStream(file),java.nio.charset.StandardCharsets.UTF_8))) {
