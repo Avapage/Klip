@@ -1,5 +1,22 @@
 # Klip - Video Downloader
 
+[![Build](https://github.com/Avapage/Klip/actions/workflows/build.yml/badge.svg)](https://github.com/Avapage/Klip/actions/workflows/build.yml)
+[![Release](https://github.com/Avapage/Klip/actions/workflows/release.yml/badge.svg)](https://github.com/Avapage/Klip/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/Avapage/Klip?label=latest&color=0E5B45)](https://github.com/Avapage/Klip/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Avapage/Klip/total?color=B96A00)](https://github.com/Avapage/Klip/releases)
+[![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#installation)
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)](#build-from-source)
+[![License](https://img.shields.io/github/license/Avapage/Klip?color=1D4E89)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/Avapage/Klip?style=social)](https://github.com/Avapage/Klip/stargazers)
+[![Forks](https://img.shields.io/github/forks/Avapage/Klip?style=social)](https://github.com/Avapage/Klip/forks)
+[![Last commit](https://img.shields.io/github/last-commit/Avapage/Klip?color=0E5B45)](https://github.com/Avapage/Klip/commits/main)
+[![Issues](https://img.shields.io/github/issues/Avapage/Klip?color=B96A00)](https://github.com/Avapage/Klip/issues)
+[![Repo size](https://img.shields.io/github/repo-size/Avapage/Klip?color=1D4E89)](https://github.com/Avapage/Klip)
+[![yt-dlp](https://img.shields.io/badge/Powered%20by-yt--dlp-FF0000)](#features)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-bundled-007808?logo=ffmpeg&logoColor=white)](#features)
+[![On-device](https://img.shields.io/badge/Downloads-on--device-0E5B45)](#privacy)
+[![No server](https://img.shields.io/badge/No-download%20server-B96A00)](#privacy)
+
 Klip is an Android video and audio downloader that uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) and FFmpeg to save supported media directly to your device. Paste a link or use the built-in browser to find supported video and stream URLs.
 
 **Android 10 or newer** · No Klip download server · Free to use
