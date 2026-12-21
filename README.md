@@ -23,19 +23,19 @@ Klip is an Android video and audio downloader that uses [yt-dlp](https://github.
 
 Only download content you have the right to download. See the [Terms of Use](TERMS.md) and [Privacy Policy](PRIVACY.md).
 
-[Download the Android APK](https://github.com/Avapage/Klip/releases/tag/klip-v0.3.0) · [Installation](#installation) · [Features](#features) · [Troubleshooting](#troubleshooting)
+[Download the Android APK](https://github.com/Avapage/Klip/releases/tag/klip-v0.3.1) · [Installation](#installation) · [Features](#features) · [Troubleshooting](#troubleshooting)
 
 ## Download Klip for Android
 
-The three latest app versions are listed below. Choose 0.3.0 for the latest changes.
+The three latest app versions are listed below. Choose 0.3.1 for the latest changes.
 
 | Version | Description | Download |
 | --- | --- | --- |
+| **0.3.1** | Modern interface, visible queued-download notice on launch, queued cookies are no longer stored on disk, privacy policy, terms, security policy, and an in-app legal notice. | [Release and APKs](https://github.com/Avapage/Klip/releases/tag/klip-v0.3.1) |
 | **0.3.0** | Targets Android 16, and the download queue now survives Android stopping the app: queued downloads are restored on the next launch. | [Release and APKs](https://github.com/Avapage/Klip/releases/tag/klip-v0.3.0) |
 | **0.2.8** | Signed APKs, download queue, format selection, playlist and Wi-Fi-only options, progress notifications, and Indonesian translations. | [Release and APKs](https://github.com/Avapage/Klip/releases/tag/klip-v0.2.8) |
-| **0.2.7 R1** | Adds download history, a GPL-3.0 license, an English interface, and rotating quotes, with ARM64 and Universal APKs. | [Release and APKs](https://github.com/Avapage/Klip/releases/tag/klip-v0.2.7-r1) |
 
-For 0.3.0, choose ARM64 for most modern Android phones, or Universal if you are unsure. Older releases may offer additional APKs.
+For 0.3.1, choose ARM64 for most modern Android phones, or Universal if you are unsure. Older releases may offer additional APKs.
 
 ## Features
 
@@ -62,7 +62,7 @@ Klip runs the downloader on the device. Actual download speed depends on the sou
 4. Choose a format and start the download. A foreground notification appears while the download runs.
 5. Open the completed file from Klip or find it in **Downloads/Klip**.
 
-Klip 0.3.0 uses the same release key as 0.2.8, so it installs as a normal update over 0.2.8. If Android rejects an update from an older debug build because its signing key differs, uninstall the previous build and install the new APK. Files already saved in Downloads remain there; app settings and browser sessions are removed when the app is uninstalled.
+Klip 0.3.1 uses the same release key as 0.3.0 and 0.2.8, so it installs as a normal update over them. If Android rejects an update from an older debug build because its signing key differs, uninstall the previous build and install the new APK. Files already saved in Downloads remain there; app settings and browser sessions are removed when the app is uninstalled.
 
 ## Downloading from websites
 
