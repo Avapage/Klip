@@ -107,4 +107,10 @@
     <string name="ui_104" formatted="false">Web page</string>
     <string name="ui_105" formatted="false">On</string>
     <string name="ui_106" formatted="false">Off</string>
+    <string name="ui_107" formatted="false">Before you download</string>
+    <string name="ui_108" formatted="false">Klip saves media from links you provide, on your device. Only download content you have the right to download. Do not use Klip to bypass DRM, paywalls, or other access controls. By continuing you agree to the Terms of Use and Privacy Policy.</string>
+    <string name="ui_109" formatted="false">Continue</string>
+    <string name="ui_110" formatted="false">Read terms</string>
+    <string name="ui_111" formatted="false">Privacy</string>
+    <string name="ui_112" formatted="false">Legal: Terms and Privacy</string>
 </resources>

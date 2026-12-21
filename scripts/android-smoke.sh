@@ -22,6 +22,22 @@ adb wait-for-device
 adb install -r app/build/outputs/apk/universal/debug/app-universal-debug.apk
 adb shell pm grant com.avapage.video android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'http://10.0.2.2:8765/sample.mp4' -n com.avapage.video/.MainActivity
+# Accept the first-run legal notice if it is showing.
+for attempt in $(seq 1 6); do
+  sleep 2
+  adb shell uiautomator dump /sdcard/legal.xml >/dev/null 2>&1 || continue
+  adb pull /sdcard/legal.xml "$work/legal.xml" >/dev/null 2>&1 || continue
+  point="$(python3 - "$work/legal.xml" <<'INNER'
+import re, sys, xml.etree.ElementTree as E
+for e in E.parse(sys.argv[1]).iter('node'):
+    if e.get('text','')=='Continue':
+        m=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',e.get('bounds',''))
+        if m:
+            x,y,X,Y=map(int,m.groups()); print((x+X)//2,(y+Y)//2)
+INNER
+)"
+  if [[ -n "$point" ]]; then adb shell input tap $point; break; fi
+done
 # Wait for the engine to initialize and for the start button to become enabled.
 clicked=''
 for attempt in $(seq 1 24); do

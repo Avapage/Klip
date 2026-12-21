@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         buildUi();
         acceptIntent(getIntent());
+        if(!getSharedPreferences("legal",MODE_PRIVATE).getBoolean("accepted",false)) showLegalNotice();
         setBusy(true);
         worker.execute(() -> {
             try {
@@ -269,9 +270,29 @@ public class MainActivity extends Activity {
         update.setOnClickListener(v -> chooseUpdate());
         appUpdate=new Button(this); appUpdate.setText(getString(R.string.ui_026)); KlipUi.primaryContainer(appUpdate);
         appUpdate.setVisibility(View.GONE); root.addView(appUpdate, topMargin(12));
+        Button legal=new Button(this); legal.setText(getString(R.string.ui_112)); KlipUi.tonal(legal);
+        root.addView(legal, topMargin(12)); legal.setOnClickListener(v -> showLegalNotice());
         TextView note = text(getString(R.string.ui_027), 13, KlipUi.ON_SURFACE_VARIANT);
         note.setLineSpacing(0,1.4f);
         root.addView(note, topMargin(20));
+    }
+    private void showLegalNotice() {
+        AlertDialog dialog=new AlertDialog.Builder(this)
+            .setTitle(getString(R.string.ui_107))
+            .setMessage(getString(R.string.ui_108))
+            .setCancelable(false)
+            .setPositiveButton(getString(R.string.ui_109), (d,which) ->
+                getSharedPreferences("legal",MODE_PRIVATE).edit().putBoolean("accepted",true).apply())
+            .setNeutralButton(getString(R.string.ui_110), null)
+            .setNegativeButton(getString(R.string.ui_111), null)
+            .create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> openLegalPage("TERMS.md"));
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> openLegalPage("PRIVACY.md"));
+    }
+    private void openLegalPage(String file) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/Avapage/Klip/blob/main/"+file))); }
+        catch(android.content.ActivityNotFoundException e) { Toast.makeText(this,getString(R.string.ui_028),Toast.LENGTH_LONG).show(); }
     }
     private void setBusy(boolean busy) { busy=busy || downloading || DownloadService.isRunning(); uiBusy=busy; start.setEnabled(ready && (!busy || downloading)); start.setText(downloading ? getString(R.string.ui_020) : getString(R.string.ui_019)); update.setEnabled(!busy && ready); inspect.setEnabled(!busy && ready); cancel.setVisibility(downloading ? View.VISIBLE : View.GONE); cancel.setEnabled(downloading && !cancelRequested); }
     private void show(String s) { runOnUiThread(() -> status.setText(s)); }

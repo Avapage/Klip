@@ -21,6 +21,8 @@ Klip is an Android video and audio downloader that uses [yt-dlp](https://github.
 
 **Android 10 or newer** · No Klip download server · Free to use
 
+Only download content you have the right to download. See the [Terms of Use](TERMS.md) and [Privacy Policy](PRIVACY.md).
+
 [Download the Android APK](https://github.com/Avapage/Klip/releases/tag/klip-v0.3.0) · [Installation](#installation) · [Features](#features) · [Troubleshooting](#troubleshooting)
 
 ## Download Klip for Android
@@ -94,6 +96,17 @@ Open this repository in Android Studio with **JDK 17** and **Android SDK 36**, o
 
 APKs are created in `app/build/outputs/apk/arm64/debug/` and `app/build/outputs/apk/universal/debug/`. The project uses [youtubedl-android](https://github.com/yausername/youtubedl-android), [yt-dlp](https://github.com/yt-dlp/yt-dlp), and FFmpeg; each dependency has its own license. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
-## License
+## Legal
+
+Klip is a general-purpose on-device tool. Only download content you have
+the right to download. Klip does not host or provide media content, and
+it is not affiliated with YouTube, Google, yt-dlp, FFmpeg, or any site
+you use it with.
+
+- [Privacy Policy](PRIVACY.md)
+- [Terms of Use](TERMS.md)
+- [Security Policy](SECURITY.md)
+- [License](LICENSE)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 Klip's own code is licensed under [GPL-3.0-only](LICENSE). Bundled dependencies have their own licenses and distribution requirements; see [third-party notices](THIRD_PARTY_NOTICES.md).
