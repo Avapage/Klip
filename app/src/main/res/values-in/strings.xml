@@ -94,4 +94,23 @@
     <string name="ui_091" formatted="false">Tidak dapat membuat file</string>
     <string name="ui_092" formatted="false">Tidak dapat membuka file</string>
     <string name="ui_093" formatted="false">Tidak dapat menyelesaikan penyimpanan file</string>
+    <string name="ui_094" formatted="false">Siap. 1 unduhan antrean sebelumnya akan berjalan saat Anda memulai unduhan.</string>
+    <string name="ui_095">Siap. %1$d unduhan antrean sebelumnya akan berjalan saat Anda memulai unduhan.</string>
+    <string name="ui_096" formatted="false">video</string>
+    <string name="ui_097" formatted="false">audio</string>
+    <string name="ui_098" formatted="false">Video</string>
+    <string name="ui_099" formatted="false">streaming HLS</string>
+    <string name="ui_100" formatted="false">streaming DASH</string>
+    <string name="ui_101" formatted="false">Audio</string>
+    <string name="ui_102" formatted="false">Media</string>
+    <string name="ui_103" formatted="false">Alamat web</string>
+    <string name="ui_104" formatted="false">Halaman web</string>
+    <string name="ui_105" formatted="false">Aktif</string>
+    <string name="ui_106" formatted="false">Nonaktif</string>
+    <string name="ui_107" formatted="false">Sebelum mengunduh</string>
+    <string name="ui_108" formatted="false">Klip menyimpan media dari tautan yang Anda berikan, di perangkat Anda. Unduh hanya konten yang Anda berhak mengunduhnya. Jangan gunakan Klip untuk melewati DRM, paywall, atau kontrol akses lainnya. Dengan melanjutkan, Anda menyetujui Ketentuan Penggunaan dan Kebijakan Privasi.</string>
+    <string name="ui_109" formatted="false">Lanjutkan</string>
+    <string name="ui_110" formatted="false">Baca ketentuan</string>
+    <string name="ui_111" formatted="false">Privasi</string>
+    <string name="ui_112" formatted="false">Legal: Ketentuan dan Privasi</string>
 </resources>

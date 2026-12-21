@@ -94,4 +94,23 @@
     <string name="ui_091" formatted="false">Could not create the file</string>
     <string name="ui_092" formatted="false">Could not open the file</string>
     <string name="ui_093" formatted="false">Could not finish saving the file</string>
+    <string name="ui_094" formatted="false">Ready. 1 queued download from before will run when you start a download.</string>
+    <string name="ui_095">Ready. %1$d queued downloads from before will run when you start a download.</string>
+    <string name="ui_096" formatted="false">video</string>
+    <string name="ui_097" formatted="false">audio</string>
+    <string name="ui_098" formatted="false">Video</string>
+    <string name="ui_099" formatted="false">HLS stream</string>
+    <string name="ui_100" formatted="false">DASH stream</string>
+    <string name="ui_101" formatted="false">Audio</string>
+    <string name="ui_102" formatted="false">Media</string>
+    <string name="ui_103" formatted="false">Web address</string>
+    <string name="ui_104" formatted="false">Web page</string>
+    <string name="ui_105" formatted="false">On</string>
+    <string name="ui_106" formatted="false">Off</string>
+    <string name="ui_107" formatted="false">Before you download</string>
+    <string name="ui_108" formatted="false">Klip saves media from links you provide, on your device. Only download content you have the right to download. Do not use Klip to bypass DRM, paywalls, or other access controls. By continuing you agree to the Terms of Use and Privacy Policy.</string>
+    <string name="ui_109" formatted="false">Continue</string>
+    <string name="ui_110" formatted="false">Read terms</string>
+    <string name="ui_111" formatted="false">Privacy</string>
+    <string name="ui_112" formatted="false">Legal: Terms and Privacy</string>
 </resources>
