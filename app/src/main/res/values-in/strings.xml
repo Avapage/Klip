@@ -103,4 +103,8 @@
     <string name="ui_100" formatted="false">streaming DASH</string>
     <string name="ui_101" formatted="false">Audio</string>
     <string name="ui_102" formatted="false">Media</string>
+    <string name="ui_103" formatted="false">Alamat web</string>
+    <string name="ui_104" formatted="false">Halaman web</string>
+    <string name="ui_105" formatted="false">Aktif</string>
+    <string name="ui_106" formatted="false">Nonaktif</string>
 </resources>

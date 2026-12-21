@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="klip_bg">#0D111F</color>
+    <color name="klip_surface">#192231</color>
+    <color name="klip_surface_variant">#1E2739</color>
+    <color name="klip_on_surface">#F0F3FF</color>
+    <color name="klip_on_surface_variant">#A5B1C7</color>
+    <color name="klip_primary">#7DE7CC</color>
+    <color name="klip_on_primary">#06231B</color>
+    <color name="klip_outline">#3A465F</color>
+</resources>

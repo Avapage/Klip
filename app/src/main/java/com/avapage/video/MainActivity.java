@@ -48,8 +48,6 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(13,17,31));
-        getWindow().setNavigationBarColor(Color.rgb(13,17,31));
         buildUi();
         acceptIntent(getIntent());
         setBusy(true);
@@ -61,9 +59,11 @@ public class MainActivity extends Activity {
                 ready = true;
                 if (!DownloadService.isRunning()) {
                     int queued=DownloadService.pendingQueueCount(this);
-                    show(queued==1 ? getString(R.string.ui_094)
+                    String readyMessage=queued==1 ? getString(R.string.ui_094)
                             : queued>1 ? getString(R.string.ui_095,queued)
-                            : getString(R.string.ui_000));
+                            : getString(R.string.ui_000);
+                    show(readyMessage);
+                    runOnUiThread(() -> status.announceForAccessibility(readyMessage));
                 }
             } catch (Exception e) { show(getString(R.string.ui_001) + message(e)); }
             runOnUiThread(() -> {
@@ -93,7 +93,9 @@ public class MainActivity extends Activity {
         if(info!=null) for(File file:info) file.delete();
     }
     private final DownloadService.Listener downloadListener=(active, message, value, files) -> {
-        downloading=active; if(!active) cancelRequested=false; else if(DownloadService.isCancelRequested()) cancelRequested=true; status.setText(message); progress.setProgress(value);
+        boolean wasDownloading=downloading;
+        downloading=active;
+        if(wasDownloading && !active) status.announceForAccessibility(message); if(!active) cancelRequested=false; else if(DownloadService.isCancelRequested()) cancelRequested=true; status.setText(message); progress.setProgress(value);
         setBusy(active); if(!files.isEmpty()) displayResults(files);
     };
     @Override protected void onStart() { super.onStart(); DownloadService.attach(downloadListener); }
@@ -119,14 +121,51 @@ public class MainActivity extends Activity {
     }
     private TextView text(String s, int size, int color) { TextView t = new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color); return t; }
     private int dp(float n) { return (int)(n * getResources().getDisplayMetrics().density + .5f); }
-    private GradientDrawable rounded(int color, int radius) { GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); return d; }
+    private LinearLayout.LayoutParams topMargin(int marginDp) {
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
+        params.topMargin=dp(marginDp); return params;
+    }
+    private LinearLayout card() {
+        LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(KlipUi.cardBackground(this));
+        card.setPadding(dp(20),dp(20),dp(20),dp(20));
+        return card;
+    }
+    private TextView sectionLabel(String value) {
+        TextView label=text(value,12,KlipUi.ON_SURFACE_VARIANT);
+        label.setLetterSpacing(.08f); label.setAccessibilityHeading(true);
+        label.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        return label;
+    }
+    private ArrayAdapter<String> makeFormatAdapter(java.util.List<String> labels) {
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,labels) {
+            @Override public View getView(int position, View convertView, android.view.ViewGroup parent) {
+                return styleSpinnerText(super.getView(position,convertView,parent));
+            }
+            @Override public View getDropDownView(int position, View convertView, android.view.ViewGroup parent) {
+                return styleSpinnerText(super.getDropDownView(position,convertView,parent));
+            }
+        };
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        return adapter;
+    }
+    private View styleSpinnerText(View view) {
+        TextView label=(TextView)view;
+        label.setTextColor(KlipUi.ON_SURFACE); label.setTextSize(16);
+        label.setMinHeight(dp(48)); label.setGravity(Gravity.CENTER_VERTICAL);
+        label.setPadding(dp(16),dp(8),dp(16),dp(8));
+        label.setSingleLine(true); label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        return label;
+    }
     private void buildUi() {
-        int white = Color.rgb(240,243,255), muted = Color.rgb(165,177,199);
-        ScrollView scroll = new ScrollView(this); screen=scroll; scroll.setFillViewport(true); scroll.setBackgroundColor(Color.rgb(13,17,31));
-        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(dp(22),dp(28),dp(22),dp(36)); scroll.addView(root); setContentView(scroll);
+        ScrollView scroll = new ScrollView(this); screen=scroll; scroll.setFillViewport(true); scroll.setBackgroundColor(KlipUi.BG);
+        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(20),dp(24),dp(20),dp(32)); scroll.addView(root); setContentView(scroll);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(dp(22)+insets.getSystemWindowInsetLeft(), dp(28)+insets.getSystemWindowInsetTop(),
-                    dp(22)+insets.getSystemWindowInsetRight(), dp(36)+insets.getSystemWindowInsetBottom());
+            int width=getResources().getDisplayMetrics().widthPixels;
+            int side=Math.max(dp(20),(width-dp(640))/2);
+            v.setPadding(side+insets.getSystemWindowInsetLeft(), dp(24)+insets.getSystemWindowInsetTop(),
+                    side+insets.getSystemWindowInsetRight(), dp(32)+insets.getSystemWindowInsetBottom());
             return insets;
         });
         String version;
@@ -134,24 +173,57 @@ public class MainActivity extends Activity {
         catch(android.content.pm.PackageManager.NameNotFoundException e) { version=""; }
         LinearLayout header = new LinearLayout(this); header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.TOP); root.addView(header);
-        TextView badge = text("KLIP  /  "+version, 12, Color.rgb(125,231,204)); badge.setLetterSpacing(.12f);
+        TextView badge = text("KLIP  /  "+version, 12, KlipUi.PRIMARY); badge.setLetterSpacing(.12f);
+        badge.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         header.addView(badge, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView quote = text(Quotes.next(this), 11, Color.rgb(165,177,199));
+        TextView quote = text(Quotes.next(this), 13, KlipUi.ON_SURFACE_VARIANT);
         quote.setTypeface(getResources().getFont(R.font.tinos_regular)); quote.setGravity(Gravity.END | Gravity.TOP);
         quote.setMaxLines(4); quote.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        quote.setContentDescription(quote.getText());
         header.addView(quote, new LinearLayout.LayoutParams(0, -2, 1.15f));
-        TextView title = text(getString(R.string.ui_headline), 36, white); title.setTypeface(Typeface.DEFAULT,Typeface.BOLD); title.setPadding(0,dp(16),0,dp(12)); root.addView(title);
-        TextView intro = text(getString(R.string.ui_003), 16, muted); intro.setPadding(0,0,0,dp(28)); root.addView(intro);
-        TextView label = text(getString(R.string.ui_004), 12, muted); root.addView(label);
-        link = new EditText(this); link.setSingleLine(false); link.setMinLines(2); link.setTextColor(white); link.setHintTextColor(muted); link.setHint(getString(R.string.ui_005)); link.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI); link.setBackground(rounded(Color.rgb(30,39,57),14)); link.setPadding(dp(16),dp(12),dp(16),dp(12)); root.addView(link);
-        LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.END); root.addView(row);
-        Button paste = new Button(this); paste.setText(getString(R.string.ui_006)); row.addView(paste); paste.setOnClickListener(v -> { android.content.ClipboardManager cb=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE); if(cb.hasPrimaryClip() && cb.getPrimaryClip()!=null) link.setText(cb.getPrimaryClip().getItemAt(0).coerceToText(this)); });
-        inspect = new Button(this); inspect.setText(getString(R.string.ui_007)); row.addView(inspect); inspect.setOnClickListener(v -> inspectVideo());
-        Button browser=new Button(this); browser.setText(getString(R.string.ui_008)); root.addView(browser); browser.setOnClickListener(v -> { Intent i=new Intent(this, BrowserActivity.class); String u=validUrl(); if(u!=null && u.equals(browserUrl) && browserPageUrl!=null) u=browserPageUrl; if(u!=null) i.putExtra("url",u); else link.setError(null); startActivityForResult(i, 100); });
-        preview = text(getString(R.string.ui_009), 14, muted); preview.setPadding(dp(16),dp(14),dp(16),dp(14)); preview.setBackground(rounded(Color.rgb(25,34,49),14)); root.addView(preview);
-        TextView fLabel = text(getString(R.string.ui_010), 12, muted); fLabel.setPadding(0,20,0,4); root.addView(fLabel);
-        format = new Spinner(this); String[] formats={getString(R.string.ui_011), getString(R.string.ui_012), getString(R.string.ui_013), getString(R.string.ui_014), getString(R.string.ui_015), getString(R.string.ui_016)}; ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,formats); format.setAdapter(adapter); root.addView(format);
+        TextView title = text(getString(R.string.ui_headline), 34, KlipUi.ON_SURFACE);
+        title.setTypeface(Typeface.DEFAULT,Typeface.BOLD); title.setLineSpacing(0,1.12f);
+        title.setAccessibilityHeading(true);
+        root.addView(title, topMargin(16));
+        TextView intro = text(getString(R.string.ui_003), 16, KlipUi.ON_SURFACE_VARIANT);
+        intro.setLineSpacing(0,1.35f);
+        root.addView(intro, topMargin(8));
+
+        LinearLayout downloadCard=card(); root.addView(downloadCard, topMargin(24));
+        TextView label = sectionLabel(getString(R.string.ui_004)); downloadCard.addView(label);
+        link = new EditText(this); link.setId(View.generateViewId()); label.setLabelFor(link.getId());
+        link.setSingleLine(false); link.setMinLines(2); link.setMinHeight(dp(72));
+        link.setTextSize(16); link.setTextColor(KlipUi.ON_SURFACE); link.setHintTextColor(KlipUi.ON_SURFACE_VARIANT);
+        link.setHint(getString(R.string.ui_005));
+        link.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        link.setBackground(KlipUi.fieldBackground(this)); link.setPadding(dp(16),dp(14),dp(16),dp(14));
+        downloadCard.addView(link, topMargin(12));
+        LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
+        downloadCard.addView(row, topMargin(12));
+        Button paste = new Button(this); paste.setText(getString(R.string.ui_006)); KlipUi.tonal(paste);
+        row.addView(paste, new LinearLayout.LayoutParams(0,-2,1f));
+        paste.setOnClickListener(v -> { android.content.ClipboardManager cb=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE); if(cb.hasPrimaryClip() && cb.getPrimaryClip()!=null) link.setText(cb.getPrimaryClip().getItemAt(0).coerceToText(this)); });
+        inspect = new Button(this); inspect.setText(getString(R.string.ui_007)); KlipUi.tonal(inspect);
+        LinearLayout.LayoutParams inspectParams=new LinearLayout.LayoutParams(0,-2,1f);
+        inspectParams.setMarginStart(dp(12)); row.addView(inspect, inspectParams);
+        inspect.setOnClickListener(v -> inspectVideo());
+        Button browser=new Button(this); browser.setText(getString(R.string.ui_008)); KlipUi.outlined(browser);
+        downloadCard.addView(browser, topMargin(12));
+        browser.setOnClickListener(v -> { Intent i=new Intent(this, BrowserActivity.class); String u=validUrl(); if(u!=null && u.equals(browserUrl) && browserPageUrl!=null) u=browserPageUrl; if(u!=null) i.putExtra("url",u); else link.setError(null); startActivityForResult(i, 100); });
+        preview = text(getString(R.string.ui_009), 14, KlipUi.ON_SURFACE_VARIANT);
+        preview.setLineSpacing(0,1.35f);
+        preview.setPadding(dp(16),dp(14),dp(16),dp(14)); preview.setBackground(KlipUi.insetBackground(this));
+        downloadCard.addView(preview, topMargin(16));
+
+        LinearLayout optionsCard=card(); root.addView(optionsCard, topMargin(16));
+        TextView fLabel = sectionLabel(getString(R.string.ui_010)); optionsCard.addView(fLabel);
+        format = new Spinner(this); format.setId(View.generateViewId()); fLabel.setLabelFor(format.getId());
+        format.setBackground(KlipUi.fieldBackground(this));
+        format.setPopupBackgroundDrawable(KlipUi.cardBackground(this));
+        format.setMinimumHeight(dp(56)); format.setPadding(dp(4),0,dp(4),0);
+        ArrayAdapter<String> adapter=makeFormatAdapter(java.util.Arrays.asList(
+                getString(R.string.ui_011), getString(R.string.ui_012), getString(R.string.ui_013),
+                getString(R.string.ui_014), getString(R.string.ui_015), getString(R.string.ui_016)));
+        format.setAdapter(adapter); optionsCard.addView(format, topMargin(12));
         link.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s,int start,int count,int after) { }
             public void onTextChanged(CharSequence s,int start,int before,int count) {
@@ -161,20 +233,45 @@ public class MainActivity extends Activity {
             }
             public void afterTextChanged(android.text.Editable s) { }
         });
-        playlist=new CheckBox(this); playlist.setText(getString(R.string.ui_017)); playlist.setTextColor(white); root.addView(playlist);
-        wifiOnly=new CheckBox(this); wifiOnly.setText(getString(R.string.ui_018)); wifiOnly.setTextColor(white);
+        playlist=new CheckBox(this); playlist.setText(getString(R.string.ui_017)); KlipUi.checkBox(playlist);
+        optionsCard.addView(playlist, topMargin(8));
+        View divider=new View(this); divider.setBackgroundColor(KlipUi.OUTLINE);
+        optionsCard.addView(divider, new LinearLayout.LayoutParams(-1,Math.max(1,dp(1))));
+        wifiOnly=new CheckBox(this); wifiOnly.setText(getString(R.string.ui_018)); KlipUi.checkBox(wifiOnly);
         wifiOnly.setChecked(getSharedPreferences("download_options",MODE_PRIVATE).getBoolean("wifi_only",false));
-        wifiOnly.setOnCheckedChangeListener((button,checked) -> getSharedPreferences("download_options",MODE_PRIVATE).edit().putBoolean("wifi_only",checked).apply()); root.addView(wifiOnly);
-        start = new Button(this); start.setText(getString(R.string.ui_019)); root.addView(start); start.setOnClickListener(v -> download());
-        cancel = new Button(this); cancel.setText(getString(R.string.ui_021)); cancel.setVisibility(View.GONE); root.addView(cancel); cancel.setOnClickListener(v -> { cancelRequested=true; cancel.setEnabled(false); show(getString(R.string.ui_022)); DownloadService.cancelDownload(); });
-        progress = new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); progress.setMax(100); root.addView(progress);
-        status = text(getString(R.string.ui_023), 14, muted); status.setTextIsSelectable(true); status.setPadding(0,16,0,0); root.addView(status);
+        wifiOnly.setOnCheckedChangeListener((button,checked) -> getSharedPreferences("download_options",MODE_PRIVATE).edit().putBoolean("wifi_only",checked).apply());
+        optionsCard.addView(wifiOnly);
+
+        start = new Button(this); start.setText(getString(R.string.ui_019)); KlipUi.primary(start);
+        root.addView(start, topMargin(20)); start.setOnClickListener(v -> download());
+        cancel = new Button(this); cancel.setText(getString(R.string.ui_021)); KlipUi.error(cancel);
+        cancel.setVisibility(View.GONE); root.addView(cancel, topMargin(12));
+        cancel.setOnClickListener(v -> { cancelRequested=true; cancel.setEnabled(false); show(getString(R.string.ui_022)); DownloadService.cancelDownload(); });
+        progress = new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); progress.setMax(100);
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(KlipUi.PRIMARY));
+        progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(KlipUi.SURFACE_VARIANT));
+        LinearLayout.LayoutParams progressParams=new LinearLayout.LayoutParams(-1,dp(6));
+        progressParams.topMargin=dp(16); root.addView(progress, progressParams);
+        status = text(getString(R.string.ui_023), 14, KlipUi.ON_SURFACE_VARIANT);
+        status.setTextIsSelectable(true); status.setLineSpacing(0,1.35f);
+        root.addView(status, topMargin(12));
         resultList=new LinearLayout(this); resultList.setOrientation(LinearLayout.VERTICAL); resultList.setVisibility(View.GONE);
-        resultList.setPadding(dp(16),dp(14),dp(16),dp(14)); resultList.setBackground(rounded(Color.rgb(25,34,49),14)); root.addView(resultList);
-        Button history=new Button(this); history.setText(getString(R.string.ui_024)); root.addView(history); history.setOnClickListener(v -> showHistory());
-        update = new Button(this); update.setText(getString(R.string.ui_025)); root.addView(update); update.setOnClickListener(v -> chooseUpdate());
-        appUpdate=new Button(this); appUpdate.setText(getString(R.string.ui_026)); appUpdate.setVisibility(View.GONE); root.addView(appUpdate);
-        TextView note = text(getString(R.string.ui_027), 13, muted); note.setPadding(0,dp(24),0,0); root.addView(note);
+        resultList.setPadding(dp(20),dp(20),dp(20),dp(20)); resultList.setBackground(KlipUi.cardBackground(this));
+        root.addView(resultList, topMargin(16));
+        LinearLayout actions=new LinearLayout(this); actions.setOrientation(LinearLayout.HORIZONTAL);
+        root.addView(actions, topMargin(20));
+        Button history=new Button(this); history.setText(getString(R.string.ui_024)); KlipUi.tonal(history);
+        actions.addView(history, new LinearLayout.LayoutParams(0,-2,1f));
+        history.setOnClickListener(v -> showHistory());
+        update = new Button(this); update.setText(getString(R.string.ui_025)); KlipUi.tonal(update);
+        LinearLayout.LayoutParams updateParams=new LinearLayout.LayoutParams(0,-2,1f);
+        updateParams.setMarginStart(dp(12)); actions.addView(update, updateParams);
+        update.setOnClickListener(v -> chooseUpdate());
+        appUpdate=new Button(this); appUpdate.setText(getString(R.string.ui_026)); KlipUi.primaryContainer(appUpdate);
+        appUpdate.setVisibility(View.GONE); root.addView(appUpdate, topMargin(12));
+        TextView note = text(getString(R.string.ui_027), 13, KlipUi.ON_SURFACE_VARIANT);
+        note.setLineSpacing(0,1.4f);
+        root.addView(note, topMargin(20));
     }
     private void setBusy(boolean busy) { busy=busy || downloading || DownloadService.isRunning(); uiBusy=busy; start.setEnabled(ready && (!busy || downloading)); start.setText(downloading ? getString(R.string.ui_020) : getString(R.string.ui_019)); update.setEnabled(!busy && ready); inspect.setEnabled(!busy && ready); cancel.setVisibility(downloading ? View.VISIBLE : View.GONE); cancel.setEnabled(downloading && !cancelRequested); }
     private void show(String s) { runOnUiThread(() -> status.setText(s)); }
@@ -234,7 +331,10 @@ public class MainActivity extends Activity {
     }
     private String validUrl() {
         String url=link.getText().toString().trim(); Uri parsed=Uri.parse(url);
-        if (!("https".equalsIgnoreCase(parsed.getScheme()) || "http".equalsIgnoreCase(parsed.getScheme())) || parsed.getHost()==null) { link.setError(getString(R.string.ui_034)); return null; }
+        if (!("https".equalsIgnoreCase(parsed.getScheme()) || "http".equalsIgnoreCase(parsed.getScheme())) || parsed.getHost()==null) {
+            link.setError(getString(R.string.ui_034)); link.requestFocus();
+            link.announceForAccessibility(getString(R.string.ui_034)); return null;
+        }
         return url;
     }
     private void inspectVideo() {
@@ -268,7 +368,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if(!url.equals(link.getText().toString().trim())) return;
                 discoveredFormats.clear(); discoveredFormats.addAll(selectors); formatsForUrl=url;
-                format.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,labels));
+                format.setAdapter(makeFormatAdapter(labels));
             });
             long size=Math.max(info.getFileSize(), info.getFileSizeApproximate());
             runOnUiThread(() -> { estimatedUrl=url; estimatedBytes=size; });
@@ -281,10 +381,12 @@ public class MainActivity extends Activity {
     private void displayResults(java.util.List<DownloadService.SavedFile> files) {
         runOnUiThread(() -> {
             resultList.removeAllViews();
-            TextView heading=text(getString(R.string.ui_041),12,Color.rgb(125,231,204)); resultList.addView(heading);
+            TextView heading=sectionLabel(getString(R.string.ui_041)); heading.setTextColor(KlipUi.PRIMARY); resultList.addView(heading);
             for(DownloadService.SavedFile file:files) {
-                TextView filename=text(file.name,15,Color.rgb(240,243,255)); filename.setPadding(0,dp(10),0,dp(4)); resultList.addView(filename);
-                Button open=new Button(this); open.setText(file.mime.startsWith("video/")?getString(R.string.ui_042):file.mime.startsWith("audio/")?getString(R.string.ui_043):getString(R.string.ui_044));
+                TextView filename=text(file.name,16,KlipUi.ON_SURFACE);
+                filename.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+                filename.setPadding(0,dp(12),0,dp(8)); resultList.addView(filename);
+                Button open=new Button(this); KlipUi.tonal(open); open.setText(file.mime.startsWith("video/")?getString(R.string.ui_042):file.mime.startsWith("audio/")?getString(R.string.ui_043):getString(R.string.ui_044));
                 open.setOnClickListener(v -> {
                     Intent intent=new Intent(Intent.ACTION_VIEW); intent.setDataAndType(file.uri,file.mime);
                     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -294,7 +396,7 @@ public class MainActivity extends Activity {
                 });
                 resultList.addView(open);
             }
-            TextView location=text(getString(R.string.ui_047),12,Color.rgb(165,177,199)); location.setPadding(0,dp(6),0,0); resultList.addView(location);
+            TextView location=text(getString(R.string.ui_047),13,KlipUi.ON_SURFACE_VARIANT); location.setPadding(0,dp(12),0,0); resultList.addView(location);
             resultList.setVisibility(View.VISIBLE);
             screen.post(() -> screen.smoothScrollTo(0,resultList.getTop()));
         });

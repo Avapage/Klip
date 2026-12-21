@@ -40,25 +40,54 @@ public class BrowserActivity extends Activity {
                 if(!line.isEmpty() && !line.startsWith("#") && line.matches("[a-z0-9.-]+")) adHosts.add(line);
             }
         } catch(java.io.IOException ignored) { }
-        LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.rgb(13,17,31));
+        LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(KlipUi.BG);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                     insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             return insets;
         });
-        LinearLayout bar=new LinearLayout(this); root.addView(bar);
-        address=new EditText(this); address.setSingleLine(); address.setTextColor(Color.WHITE); address.setHintTextColor(Color.LTGRAY); address.setHint("https://example.com");
+        LinearLayout topBar=new LinearLayout(this); topBar.setOrientation(LinearLayout.VERTICAL);
+        topBar.setBackgroundColor(KlipUi.SURFACE);
+        topBar.setPadding(KlipUi.dp(this,16),KlipUi.dp(this,12),KlipUi.dp(this,16),KlipUi.dp(this,12));
+        root.addView(topBar);
+        LinearLayout bar=new LinearLayout(this); bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(android.view.Gravity.CENTER_VERTICAL); topBar.addView(bar);
+        address=new EditText(this); address.setSingleLine(); address.setTextSize(16);
+        address.setTextColor(KlipUi.ON_SURFACE); address.setHintTextColor(KlipUi.ON_SURFACE_VARIANT);
+        address.setHint("https://example.com"); address.setContentDescription(getString(R.string.ui_103));
+        address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        address.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
+        address.setBackground(KlipUi.fieldBackground(this));
+        address.setMinHeight(KlipUi.dp(this,56));
+        address.setPadding(KlipUi.dp(this,16),KlipUi.dp(this,12),KlipUi.dp(this,16),KlipUi.dp(this,12));
         bar.addView(address,new LinearLayout.LayoutParams(0,-2,1));
-        Button go=new Button(this); go.setText(getString(R.string.ui_057)); bar.addView(go);
+        Button go=new Button(this); go.setText(getString(R.string.ui_057)); KlipUi.primary(go);
+        go.setMinWidth(KlipUi.dp(this,72));
+        LinearLayout.LayoutParams goParams=new LinearLayout.LayoutParams(-2,-2);
+        goParams.setMarginStart(KlipUi.dp(this,8)); bar.addView(go,goParams);
+        address.setOnEditorActionListener((v, actionId, event) -> {
+            if(actionId==android.view.inputmethod.EditorInfo.IME_ACTION_GO) {
+                open(address.getText().toString().trim()); return true;
+            }
+            return false;
+        });
         adBlock=getSharedPreferences("browser",MODE_PRIVATE).getBoolean("ad_block",true);
-        shield=new Button(this); shield.setText(adBlock?getString(R.string.ui_058):getString(R.string.ui_059)); root.addView(shield);
+        LinearLayout toggles=new LinearLayout(this); toggles.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams togglesParams=new LinearLayout.LayoutParams(-1,-2);
+        togglesParams.topMargin=KlipUi.dp(this,8); topBar.addView(toggles,togglesParams);
+        shield=new Button(this); shield.setText(adBlock?getString(R.string.ui_058):getString(R.string.ui_059));
+        KlipUi.toggle(shield,adBlock);
+        toggles.addView(shield,new LinearLayout.LayoutParams(0,-2,1f));
         shield.setOnClickListener(v -> {
             adBlock=!adBlock; getSharedPreferences("browser",MODE_PRIVATE).edit().putBoolean("ad_block",adBlock).apply();
             shield.setText(adBlock?getString(R.string.ui_058):getString(R.string.ui_059));
             updateBrowserProtection();
             if(web.getUrl()!=null) web.reload();
         });
-        siteShield=new Button(this); siteShield.setText(getString(R.string.ui_060)); siteShield.setEnabled(false); root.addView(siteShield);
+        siteShield=new Button(this); siteShield.setText(getString(R.string.ui_060)); siteShield.setEnabled(false);
+        KlipUi.toggle(siteShield,false);
+        LinearLayout.LayoutParams siteParams=new LinearLayout.LayoutParams(0,-2,1f);
+        siteParams.setMarginStart(KlipUi.dp(this,8)); toggles.addView(siteShield,siteParams);
         siteShield.setOnClickListener(v -> {
             if(currentHost==null) return;
             siteAllowed=!siteAllowed;
@@ -66,9 +95,16 @@ public class BrowserActivity extends Activity {
             updateBrowserProtection();
             if(web.getUrl()!=null) web.reload();
         });
-        TextView hint=new TextView(this); hint.setTextColor(Color.LTGRAY); hint.setPadding(16,8,16,8); hint.setText(getString(R.string.ui_062)); root.addView(hint);
-        web=new WebView(this); root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-        media=new Button(this); media.setText(getString(R.string.ui_063)); root.addView(media); setContentView(root);
+        TextView hint=new TextView(this); hint.setTextColor(KlipUi.ON_SURFACE_VARIANT); hint.setTextSize(13);
+        hint.setLineSpacing(0,1.35f); hint.setMaxLines(2);
+        hint.setPadding(KlipUi.dp(this,16),KlipUi.dp(this,8),KlipUi.dp(this,16),KlipUi.dp(this,8));
+        hint.setText(getString(R.string.ui_062)); root.addView(hint);
+        web=new WebView(this); web.setContentDescription(getString(R.string.ui_104));
+        root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+        media=new Button(this); media.setText(getString(R.string.ui_063)); KlipUi.primary(media);
+        LinearLayout.LayoutParams mediaParams=new LinearLayout.LayoutParams(-1,-2);
+        mediaParams.setMargins(KlipUi.dp(this,16),KlipUi.dp(this,12),KlipUi.dp(this,16),KlipUi.dp(this,16));
+        root.addView(media,mediaParams); setContentView(root);
         web.getSettings().setJavaScriptEnabled(true); web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setSupportMultipleWindows(adBlock); web.getSettings().setJavaScriptCanOpenWindowsAutomatically(!adBlock);
         web.getSettings().setAllowFileAccess(false); web.getSettings().setAllowContentAccess(false);
@@ -104,7 +140,9 @@ public class BrowserActivity extends Activity {
     }
     private void updateBrowserProtection() {
         boolean enabled=adBlock && !siteAllowed;
+        KlipUi.toggle(shield,adBlock);
         siteShield.setEnabled(currentHost!=null && adBlock);
+        KlipUi.toggle(siteShield,siteAllowed);
         siteShield.setText(siteAllowed?getString(R.string.ui_061):getString(R.string.ui_060));
         web.getSettings().setSupportMultipleWindows(enabled);
         web.getSettings().setJavaScriptCanOpenWindowsAutomatically(!enabled);

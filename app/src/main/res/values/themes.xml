@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Klip" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/klip_primary</item>
+        <item name="android:colorAccent">@color/klip_primary</item>
+        <item name="android:colorControlNormal">@color/klip_on_surface_variant</item>
+        <item name="android:colorControlActivated">@color/klip_primary</item>
+        <item name="android:windowBackground">@color/klip_bg</item>
+        <item name="android:statusBarColor">@color/klip_bg</item>
+        <item name="android:navigationBarColor">@color/klip_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:textColorPrimary">@color/klip_on_surface</item>
+        <item name="android:textColorSecondary">@color/klip_on_surface_variant</item>
+        <item name="android:colorBackgroundFloating">@color/klip_surface</item>
+    </style>
+</resources>
