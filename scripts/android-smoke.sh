@@ -30,7 +30,7 @@ for attempt in $(seq 1 6); do
   point="$(python3 - "$work/legal.xml" <<'INNER'
 import re, sys, xml.etree.ElementTree as E
 for e in E.parse(sys.argv[1]).iter('node'):
-    if e.get('text','')=='Continue':
+    if e.get('text','').lower()=='continue':
         m=re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',e.get('bounds',''))
         if m:
             x,y,X,Y=map(int,m.groups()); print((x+X)//2,(y+Y)//2)
