@@ -82,7 +82,7 @@ DRM-protected content and some login-dependent videos may not work. Download onl
 
 Downloads are processed on your device without a Klip download server. When you select a media link in the browser, Klip can pass the observed referrer, user agent, and cookies applicable to the media host to yt-dlp. A temporary cookie file is stored in the app's private cache and is removed when the download process completes or is canceled. The app contacts source websites and update providers over the internet.
 
-Klip checks the latest release on GitHub when the app opens, at most once per day after a successful check. Queued downloads are stored in the app's private storage, together with the session cookies they were queued with, and are restored if Android stops the process. A download already in progress when the process stops is not resumed. Wi-Fi-only downloads bind to the active Wi-Fi network and are canceled if that network disconnects.
+Klip checks the latest release on GitHub when the app opens, at most once per day after a successful check. Queued downloads are stored in the app's private storage and are restored if Android stops the process; the app tells you on launch how many are waiting, and they run when you start a download. Session cookies are never written to that stored queue: they are kept in memory only, so a restored download runs without them and a login-dependent link may need to be queued again. A download already in progress when the process stops is not resumed. Wi-Fi-only downloads bind to the active Wi-Fi network and are canceled if that network disconnects.
 
 ## Build from source
 

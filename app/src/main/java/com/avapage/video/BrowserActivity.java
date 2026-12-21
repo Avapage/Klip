@@ -151,8 +151,8 @@ public class BrowserActivity extends Activity {
         for(int i=0;i<results.size();i++) {
             Uri u=Uri.parse(results.get(i)); String p=u.getLastPathSegment();
             String path=u.getPath()==null?"":u.getPath().toLowerCase(Locale.ROOT);
-            String kind=path.endsWith(".m3u8")?"HLS stream":path.endsWith(".mpd")?"DASH stream":
-                (path.endsWith(".mp3") || path.endsWith(".m4a") || path.endsWith(".aac") || path.endsWith(".opus") || path.endsWith(".ogg"))?"Audio":"Media";
+            String kind=path.endsWith(".m3u8")?getString(R.string.ui_099):path.endsWith(".mpd")?getString(R.string.ui_100):
+                (path.endsWith(".mp3") || path.endsWith(".m4a") || path.endsWith(".aac") || path.endsWith(".opus") || path.endsWith(".ogg"))?getString(R.string.ui_101):getString(R.string.ui_102);
             String name=(p==null || p.isEmpty())?getString(R.string.ui_068):p;
             String parent=u.getEncodedPath();
             if(parent==null) parent="";

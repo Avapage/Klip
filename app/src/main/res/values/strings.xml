@@ -94,4 +94,13 @@
     <string name="ui_091" formatted="false">Could not create the file</string>
     <string name="ui_092" formatted="false">Could not open the file</string>
     <string name="ui_093" formatted="false">Could not finish saving the file</string>
+    <string name="ui_094" formatted="false">Ready. 1 queued download from before will run when you start a download.</string>
+    <string name="ui_095">Ready. %1$d queued downloads from before will run when you start a download.</string>
+    <string name="ui_096" formatted="false">video</string>
+    <string name="ui_097" formatted="false">audio</string>
+    <string name="ui_098" formatted="false">Video</string>
+    <string name="ui_099" formatted="false">HLS stream</string>
+    <string name="ui_100" formatted="false">DASH stream</string>
+    <string name="ui_101" formatted="false">Audio</string>
+    <string name="ui_102" formatted="false">Media</string>
 </resources>

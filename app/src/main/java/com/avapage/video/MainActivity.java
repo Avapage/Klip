@@ -59,7 +59,12 @@ public class MainActivity extends Activity {
                 YoutubeDL.getInstance().init(getApplicationContext());
                 FFmpeg.getInstance().init(getApplicationContext());
                 ready = true;
-                if (!DownloadService.isRunning()) show(getString(R.string.ui_000));
+                if (!DownloadService.isRunning()) {
+                    int queued=DownloadService.pendingQueueCount(this);
+                    show(queued==1 ? getString(R.string.ui_094)
+                            : queued>1 ? getString(R.string.ui_095,queued)
+                            : getString(R.string.ui_000));
+                }
             } catch (Exception e) { show(getString(R.string.ui_001) + message(e)); }
             runOnUiThread(() -> {
                 setBusy(false);
@@ -173,20 +178,13 @@ public class MainActivity extends Activity {
     }
     private void setBusy(boolean busy) { busy=busy || downloading || DownloadService.isRunning(); uiBusy=busy; start.setEnabled(ready && (!busy || downloading)); start.setText(downloading ? getString(R.string.ui_020) : getString(R.string.ui_019)); update.setEnabled(!busy && ready); inspect.setEnabled(!busy && ready); cancel.setVisibility(downloading ? View.VISIBLE : View.GONE); cancel.setEnabled(downloading && !cancelRequested); }
     private void show(String s) { runOnUiThread(() -> status.setText(s)); }
-    private static int[] versionParts(String value) {
-        if(value==null) return null;
-        java.util.regex.Matcher m=java.util.regex.Pattern.compile("(?i)(\\d+)\\.(\\d+)\\.(\\d+)(?:[\\s-]*r(\\d+))?").matcher(value);
-        if(!m.find()) return null;
-        try { return new int[]{Integer.parseInt(m.group(1)),Integer.parseInt(m.group(2)),Integer.parseInt(m.group(3)),m.group(4)==null?0:Integer.parseInt(m.group(4))}; }
-        catch(NumberFormatException e) { return null; }
-    }
     private void showCachedAppUpdate() {
         String url=getSharedPreferences("app_updates",MODE_PRIVATE).getString("url","");
         String prefix="https://github.com/Avapage/Klip/releases/tag/";
         boolean newer=false;
         try {
-            int[] latest=versionParts(url.startsWith(prefix) ? url.substring(prefix.length()) : "");
-            int[] current=versionParts(getPackageManager().getPackageInfo(getPackageName(),0).versionName);
+            int[] latest=KlipLogic.versionParts(url.startsWith(prefix) ? url.substring(prefix.length()) : "");
+            int[] current=KlipLogic.versionParts(getPackageManager().getPackageInfo(getPackageName(),0).versionName);
             if(latest!=null && current!=null) for(int i=0;i<4;i++) {
                 if(latest[i]!=current[i]) { newer=latest[i]>current[i]; break; }
             }
@@ -214,8 +212,8 @@ public class MainActivity extends Activity {
                 String line; while((line=reader.readLine())!=null && response.length()<200000) response.append(line);
             }
             org.json.JSONObject json=new org.json.JSONObject(response.toString());
-            String url=json.optString("html_url",""); int[] latest=versionParts(json.optString("tag_name",""));
-            int[] current=versionParts(getPackageManager().getPackageInfo(getPackageName(),0).versionName);
+            String url=json.optString("html_url",""); int[] latest=KlipLogic.versionParts(json.optString("tag_name",""));
+            int[] current=KlipLogic.versionParts(getPackageManager().getPackageInfo(getPackageName(),0).versionName);
             if(latest==null || current==null || !url.startsWith("https://github.com/Avapage/Klip/releases/tag/")) return;
             boolean newer=false; for(int i=0;i<4;i++) { if(latest[i]!=current[i]) { newer=latest[i]>current[i]; break; } }
             prefs.edit().putLong("last_check",System.currentTimeMillis()).putString("url",newer?url:"").apply();
@@ -257,12 +255,12 @@ public class MainActivity extends Activity {
             labels.add(getString(R.string.ui_011)); labels.add(getString(R.string.ui_012)); labels.add(getString(R.string.ui_013));
             labels.add(getString(R.string.ui_014)); labels.add(getString(R.string.ui_015)); labels.add(getString(R.string.ui_016));
             if(info.getFormats()!=null) for(com.yausername.youtubedl_android.mapper.VideoFormat f:info.getFormats()) {
-                String id=f.getFormatId(); if(id==null || !id.matches("[A-Za-z0-9._-]+")) continue;
+                String id=f.getFormatId(); if(!KlipLogic.isValidFormatId(id)) continue;
                 String vc=f.getVcodec(), ac=f.getAcodec();
                 boolean video=vc!=null && !vc.equals("none"), audio=ac!=null && !ac.equals("none");
                 if(!video && !audio) continue;
                 String selector=video && !audio ? id+"+bestaudio/"+id : id;
-                String quality=f.getHeight()>0 ? f.getHeight()+"p" : video?"video":"audio";
+                String quality=f.getHeight()>0 ? f.getHeight()+"p" : video?getString(R.string.ui_096):getString(R.string.ui_097);
                 String ext=f.getExt()==null?"":f.getExt();
                 labels.add(quality+" · "+ext+" · "+id+(video&&!audio?" + audio":""));
                 selectors.add(selector);
@@ -274,7 +272,7 @@ public class MainActivity extends Activity {
             });
             long size=Math.max(info.getFileSize(), info.getFileSizeApproximate());
             runOnUiThread(() -> { estimatedUrl=url; estimatedBytes=size; });
-            String name=info.getTitle()==null ? "Video" : info.getTitle();
+            String name=info.getTitle()==null ? getString(R.string.ui_098) : info.getTitle();
             int seconds=info.getDuration(); String duration=seconds>0 ? String.format(java.util.Locale.ROOT,"%d:%02d",seconds/60,seconds%60) : getString(R.string.ui_036);
             String uploader=info.getUploader()==null ? "" : "\n"+info.getUploader();
             runOnUiThread(() -> preview.setText(name+uploader+"\n"+duration)); show(getString(R.string.ui_037));

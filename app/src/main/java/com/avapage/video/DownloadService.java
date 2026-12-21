@@ -35,7 +35,7 @@ public class DownloadService extends Service {
     private boolean completionPending;
     private static final int MAX_QUEUE=10;
     private static final String QUEUE_PREFS="download_queue", QUEUE_KEY="pending";
-    private static final String[] QUEUE_STRING_KEYS={"url","ref","agent","cookies","page_url","page_cookies","format_selector"};
+    // Persisted queue keys exclude cookies on purpose, see KlipLogic.
 
     interface Listener { void changed(boolean active, String message, int progress, ArrayList<SavedFile> files); }
     static class SavedFile {
@@ -163,7 +163,7 @@ public class DownloadService extends Service {
                     ? "%(playlist_index)03d - %(title).120B.%(ext)s" : "%(title).120B.%(ext)s").getAbsolutePath());
             request.addOption("--embed-metadata");
             if(selected<=3) { request.addOption("-S","res,vcodec:h264,acodec:aac"); request.addOption("--merge-output-format","mp4/mkv"); }
-            if(formatSelector!=null && formatSelector.matches("[A-Za-z0-9._+/-]+")) request.addOption("-f",formatSelector);
+            if(KlipLogic.isValidFormatSelector(formatSelector)) request.addOption("-f",formatSelector);
             else if(selected==4) { request.addOption("-x"); request.addOption("--audio-format","mp3"); }
             else if(selected==5) request.addOption("-f","bestaudio/best");
             else if(selected>=1 && selected<=3) { int h=selected==1?1080:selected==2?720:480; request.addOption("-f","bestvideo[height<="+h+"]+bestaudio/best[height<="+h+"]/best"); }
@@ -207,16 +207,20 @@ public class DownloadService extends Service {
     private void saveQueue() {
         org.json.JSONArray array=new org.json.JSONArray();
         for(Intent queued:queue) {
-            org.json.JSONObject item=new org.json.JSONObject();
-            try {
-                for(String key:QUEUE_STRING_KEYS) { String v=queued.getStringExtra(key); if(v!=null) item.put(key,v); }
-                item.put("format",queued.getIntExtra("format",0));
-                item.put("playlist",queued.getBooleanExtra("playlist",false));
-                item.put("wifi_only",queued.getBooleanExtra("wifi_only",false));
-            } catch(org.json.JSONException ignored) { }
-            array.put(item);
+            java.util.Map<String,String> extras=new java.util.HashMap<>();
+            for(String key:KlipLogic.PERSISTED_QUEUE_KEYS) extras.put(key,queued.getStringExtra(key));
+            array.put(new org.json.JSONObject(KlipLogic.persistedQueueItem(extras,
+                    queued.getIntExtra("format",0), queued.getBooleanExtra("playlist",false),
+                    queued.getBooleanExtra("wifi_only",false))));
         }
         getSharedPreferences(QUEUE_PREFS,MODE_PRIVATE).edit().putString(QUEUE_KEY,array.toString()).apply();
+    }
+    /** Pending entries saved on disk, for the launch notice in MainActivity. */
+    static int pendingQueueCount(Context context) {
+        String raw=context.getSharedPreferences(QUEUE_PREFS,MODE_PRIVATE).getString(QUEUE_KEY,null);
+        if(raw==null) return 0;
+        try { return Math.min(new org.json.JSONArray(raw).length(),MAX_QUEUE); }
+        catch(org.json.JSONException e) { return 0; }
     }
     private void restoreQueue() {
         String raw=getSharedPreferences(QUEUE_PREFS,MODE_PRIVATE).getString(QUEUE_KEY,null);
@@ -227,31 +231,22 @@ public class DownloadService extends Service {
                 org.json.JSONObject item=array.getJSONObject(i);
                 if(!item.has("url")) continue;
                 Intent intent=new Intent();
-                for(String key:QUEUE_STRING_KEYS) if(item.has(key)) intent.putExtra(key,item.getString(key));
+                for(String key:KlipLogic.PERSISTED_QUEUE_KEYS) if(item.has(key)) intent.putExtra(key,item.getString(key));
                 intent.putExtra("format",item.optInt("format",0));
                 intent.putExtra("playlist",item.optBoolean("playlist",false));
                 intent.putExtra("wifi_only",item.optBoolean("wifi_only",false));
                 queue.addLast(intent);
             }
         } catch(org.json.JSONException ignored) { }
+        saveQueue();
     }
     static void writeCookies(Context context, File file, String mediaUrl, String mediaCookies, String pageUrl, String pageCookies) throws IOException {
         try(PrintWriter pw=new PrintWriter(new OutputStreamWriter(new FileOutputStream(file),java.nio.charset.StandardCharsets.UTF_8))) {
             pw.println("# Netscape HTTP Cookie File");
-            appendCookies(pw,mediaUrl,mediaCookies);
-            if(pageUrl!=null && !Objects.equals(Uri.parse(mediaUrl).getHost(),Uri.parse(pageUrl).getHost())) appendCookies(pw,pageUrl,pageCookies);
+            for(String line:KlipLogic.cookieLines(mediaUrl,mediaCookies)) pw.println(line);
+            if(pageUrl!=null && !Objects.equals(KlipLogic.hostOf(mediaUrl),KlipLogic.hostOf(pageUrl)))
+                for(String line:KlipLogic.cookieLines(pageUrl,pageCookies)) pw.println(line);
             if(pw.checkError()) throw new IOException(context.getString(R.string.ui_089));
-        }
-    }
-    private static void appendCookies(PrintWriter pw, String url, String cookies) {
-        if(url==null || cookies==null) return;
-        Uri parsed=Uri.parse(url); String host=parsed.getHost(), scheme=parsed.getScheme();
-        if(host==null || !("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))) return;
-        for(String cookie:cookies.split(";")) {
-            int split=cookie.indexOf('='); if(split<=0) continue;
-            String name=cookie.substring(0,split).trim(), value=cookie.substring(split+1).trim();
-            if(name.contains("\t")||name.contains("\n")||name.contains("\r")||value.contains("\t")||value.contains("\n")||value.contains("\r")) continue;
-            pw.println(host+"\tFALSE\t/\t"+("https".equalsIgnoreCase(scheme)?"TRUE":"FALSE")+"\t0\t"+name+"\t"+value);
         }
     }
     private SavedFile save(File file) throws IOException {

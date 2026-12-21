@@ -94,4 +94,13 @@
     <string name="ui_091" formatted="false">Tidak dapat membuat file</string>
     <string name="ui_092" formatted="false">Tidak dapat membuka file</string>
     <string name="ui_093" formatted="false">Tidak dapat menyelesaikan penyimpanan file</string>
+    <string name="ui_094" formatted="false">Siap. 1 unduhan antrean sebelumnya akan berjalan saat Anda memulai unduhan.</string>
+    <string name="ui_095">Siap. %1$d unduhan antrean sebelumnya akan berjalan saat Anda memulai unduhan.</string>
+    <string name="ui_096" formatted="false">video</string>
+    <string name="ui_097" formatted="false">audio</string>
+    <string name="ui_098" formatted="false">Video</string>
+    <string name="ui_099" formatted="false">streaming HLS</string>
+    <string name="ui_100" formatted="false">streaming DASH</string>
+    <string name="ui_101" formatted="false">Audio</string>
+    <string name="ui_102" formatted="false">Media</string>
 </resources>
